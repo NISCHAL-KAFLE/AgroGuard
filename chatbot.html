@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer's Hub - AgriBot with Voice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f0f9f0 0%, #e8f5e8 100%);
+            min-height: 100vh;
+        }
+
+        /* Chatbot Toggle Button */
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+            z-index: 999;
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(76, 175, 80, 0.6);
+        }
+
+        /* Chatbot Container */
+        .chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transform: translateY(100%) scale(0.8);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            overflow: hidden;
+            border: 2px solid #4CAF50;
+        }
+
+        .chatbot.visible {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 13px 13px 0 0;
+        }
+
+        .chatbot-title {
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .chatbot-body {
+            height: 350px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f9fff9;
+        }
+
+        .chatbot-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chatbot-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .chatbot-body::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 85%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            line-height: 1.4;
+            font-size: 14px;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            background: #e8f5e9;
+            color: #2d5a2d;
+            border-bottom-left-radius: 5px;
+            margin-right: auto;
+        }
+
+        .message.user {
+            background: #4CAF50;
+            color: white;
+            border-bottom-right-radius: 5px;
+            margin-left: auto;
+        }
+
+        .suggested-questions {
+            margin-top: 15px;
+        }
+
+        .suggested-question {
+            display: block;
+            width: 100%;
+            background: #f0f8f0;
+            border: 1px solid #4CAF50;
+            color: #2d5a2d;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .suggested-question:hover {
+            background: #4CAF50;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Voice Status */
+        .voice-status {
+            background: #fff3cd;
+            color: #856404;
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            border-top: 1px solid #ffeaa7;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .voice-status.active {
+            display: block;
+        }
+
+        .voice-status.listening {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-color: #bee5eb;
+        }
+
+        .voice-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Input Area */
+        .chatbot-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .chatbot-input input:focus {
+            border-color: #4CAF50;
+        }
+
+        .voice-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .voice-btn:hover {
+            background: #1976D2;
+            transform: scale(1.05);
+        }
+
+        .voice-btn.listening {
+            background: #f44336;
+            animation: pulse 1.5s infinite;
+        }
+
+        .voice-btn.listening:hover {
+            background: #d32f2f;
+        }
+
+        .voice-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .send-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .send-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .chatbot {
+                width: calc(100vw - 20px);
+                right: 10px;
+                bottom: 10px;
+            }
+            
+            .chatbot-toggle {
+                right: 10px;
+                bottom: 10px;
+            }
+
+            .main-title {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                padding: 40px 15px;
+            }
+        }
+
+        /* Loading animation */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 15px;
+            background: #e8f5e9;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            max-width: 85%;
+            margin-bottom: 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Chatbot Toggle Button -->
+    <button class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()">
+        👨‍🌾
+    </button>
+
+    <!-- Chatbot Container -->
+    <div class="chatbot" id="chatbot">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <span>👨‍🌾</span>
+                <span>AgriBot - कृषि सहयोगी</span>
+            </div>
+            <button class="close-btn" onclick="closeChatbot()">×</button>
+        </div>
+        
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="message bot">
+                नमस्ते! म कृषि सहयोगी हुँ। तपाईंले नेपाली महिनाको नाम लेखेर सोध्नुहोस् (जस्तै: "वैशाख", "जेठ", "असार") वा तपाईंको प्रश्न लेख्नुहोस्। 🎤 आवाज प्रयोग गर्न माइक्रोफोन थिच्नुहोस्।
+            </div>
+            <div class="suggested-questions">
+                <button class="suggested-question" onclick="sendSuggestedQuestion(this)">कुन महिनामा आलु फल्छ?</button>
+                <button class="suggested-question" onclick="sendSuggestedQuestion(this)">माघ महिनामा कुन तरकारी रोप्ने?</button>
+                <button class="suggested-question" onclick="sendSuggestedQuestion(this)">भदौ महिनामा कस्तो बाली लगाउँदा राम्रो हुन्छ?</button>
+            </div>
+        </div>
+        
+        <div class="voice-status" id="voiceStatus"></div>
+        
+        <div class="chatbot-input">
+            <input 
+                type="text" 
+                id="userInput" 
+                placeholder="तपाईंको प्रश्न लेख्नुहोस्..."
+                onkeypress="handleKeyPress(event)"
+            >
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceRecognition()" title="आवाज प्रयोग गर्नुहोस्">
+                🎤
+            </button>
+            <button class="send-btn" onclick="sendMessage()" title="पठाउनुहोस्">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <script>
+       // Global variables
+let recognition = null;
+let isListening = false;
+let speechSupported = false;
+let chatbotOpen = false;
+
+// Predefined responses in Nepali
+const responses = {
+    "आलु": "आलु बोक्रा फागुन-चैतदेखि रोप्न सकिन्छ। उपयुक्त माटो: दोमट माटो, pH 5.0-6.0। रोप्ने तरिका: 3-4 इन्च गहिरो, 12 इन्च दुरीमा। सावधानी: फोहोर मल प्रयोग नगर्नुहोस्, पानी नधेरिने गरी सिँचाइ गर्नुहोस्।",
+    "माघ": "माघ महिनामा रोप्न उपयुक्त तरकारी: आलु, सिमी, गाजर, प्याज। माटो: चिसो मौसमको लागि गहिरो जोत गर्नुपर्छ। सिँचाइ: हल्का मात्रामा, हावा चल्ने ठाउँमा रोप्नुहोस्।",
+    "भदौ": "भदौमा लगाउन उपयुक्त बाली: मकै, कोदो, फापर। यस समयमा वर्षा हुने भएकाले सुख्खा बाली नरोप्नुहोस्। माटो: उब्जाउ माटो, जलनिकास राम्रो। सावधानी: कीटनाशकको प्रयोग गर्नुहोस्।",
+    "वैशाख": "वैशाखमा रोप्ने तरकारी: भिन्डी, करेला, घिरौंला। माटो: राम्रो जलनिकास भएको, धूप लाग्ने ठाउँ। सिँचाइ: नियमित रूपमा, तर पानी जम्न नदिने।",
+    "जेठ": "जेठ महिनामा गर्मी तरकारी: ककडी, भिन्डी, बेंसी। माटो: दोमट वा बलौटे माटो। सावधानी: धेरै पानी दिनुहुँदैन, मल नियमित रूपमा दिनुहोस्।",
+    "असार": "असारमा रोप्ने बाली: धान, उखु, अदुवा। माटो: पानी जम्न सक्ने उर्वर माटो। सावधानी: रोग र कीटनाशकको प्रयोग गर्नुहोस्, पानीको स्तर नियन्त्रण गर्नुहोस्।",
+    "साउन": "साउनमा रोप्ने बाली: धान, मास, कोदो। माटो: पानी जम्ने किसिमको। सावधानी: पानीको स्तर नियन्त्रण गर्नुहोस्, खरपतवार नियन्त्रण गर्नुहोस्।",
+    "चैत": "चैतमा रोप्ने बाली: गहुँ, जौ, धान। माटो: सुख्खा बालीका लागि उपयुक्त। सावधानी: समयमै कटाई गर्नुहोस्, फोहोर मल प्रयोग नगर्नुहोस्।",
+    "default": "माफ गर्नुहोस्, मैले तपाईंको प्रश्न बुझिन। कृपया नेपाली महिनाको नाम (जस्तै: वैशाख, जेठ, असार) वा तरकारीको नाम (जस्तै: आलु, सिमी, गाजर) लेख्नुहोस्।"
+};
+
+// Nepali text corrections for better voice recognition
+const nepaliCorrections = {
+    // Common voice recognition errors and their corrections
+    "आलू": "आलु",
+    "मघ": "माघ",
+    "भदो": "भदौ",
+    "वैसाख": "वैशाख",
+    "बैशाख": "वैशाख",
+    "जेठ्": "जेठ",
+    "असर": "असार",
+    "सावन": "साउन",
+    "चैत्": "चैत",
+    "धन": "धान",
+    "गहु": "गहुँ",
+    "सिमि": "सिमी",
+    "गजर": "गाजर",
+    "प्याज्": "प्याज",
+    "करेल": "करेला",
+    "भिन्डि": "भिन्डी",
+    "ककडि": "ककडी",
+    "बेसि": "बेंसी",
+    "अदुव": "अदुवा",
+    "कोदो": "कोदो",
+    "फापर": "फापर",
+    "मकै": "मकै"
+};
+
+// Initialize Speech Recognition with enhanced Nepali support
+function initSpeechRecognition() {
+    try {
+        // Check for Speech Recognition support
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            console.log('Speech Recognition not supported');
+            document.getElementById('voiceBtn').disabled = true;
+            document.getElementById('voiceBtn').title = 'आवाज पहिचान समर्थित छैन';
+            return false;
+        }
+
+        recognition = new SpeechRecognition();
+        speechSupported = true;
+
+        // Enhanced configuration for better Nepali recognition
+        recognition.continuous = false;
+        recognition.interimResults = true; // Enable interim results for better feedback
+        recognition.maxAlternatives = 5; // Get multiple alternatives
+        
+        // Try multiple language settings for better Nepali support
+        const nepaliLanguages = ['ne-NP', 'ne', 'hi-IN', 'en-IN'];
+        recognition.lang = nepaliLanguages[0];
+
+        // Event handlers
+        recognition.onstart = function() {
+            console.log('Voice recognition started');
+            isListening = true;
+            updateVoiceButton();
+            showVoiceStatus('🎤 सुन्दै छु... नेपालीमा बोल्नुहोस्', 'listening');
+        };
+
+        recognition.onresult = function(event) {
+            let finalTranscript = '';
+            let interimTranscript = '';
+
+            // Process all results
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+
+            // Show interim results in real-time
+            if (interimTranscript) {
+                showVoiceStatus('🎤 सुन्दै: ' + interimTranscript, 'listening');
+            }
+
+            // Process final result
+            if (finalTranscript) {
+                console.log('Voice input (raw):', finalTranscript);
+                
+                // Clean and correct the transcript
+                const correctedText = correctNepaliText(finalTranscript);
+                console.log('Voice input (corrected):', correctedText);
+                
+                // Set the corrected text in input box
+                document.getElementById('userInput').value = correctedText;
+                
+                // Show success message
+                showVoiceStatus('✅ आवाज पहिचान सफल: ' + correctedText, 'success');
+                
+                // Auto-hide status after 2 seconds
+                setTimeout(() => {
+                    hideVoiceStatus();
+                }, 2000);
+            }
+        };
+
+        recognition.onerror = function(event) {
+            console.error('Speech recognition error:', event.error);
+            isListening = false;
+            updateVoiceButton();
+            
+            let errorMessage = 'आवाज पहिचान गर्न समस्या भयो।';
+            
+            switch(event.error) {
+                case 'no-speech':
+                    errorMessage = '❌ कुनै आवाज सुनिएन। फेरि प्रयास गर्नुहोस्।';
+                    break;
+                case 'audio-capture':
+                    errorMessage = '❌ माइक्रोफोन पहुँच गर्न सकिएन।';
+                    break;
+                case 'not-allowed':
+                    errorMessage = '❌ माइक्रोफोन अनुमति दिनुहोस्।';
+                    break;
+                case 'network':
+                    errorMessage = '❌ इन्टरनेट जडान जाँच गर्नुहोस्।';
+                    break;
+                case 'service-not-allowed':
+                    errorMessage = '❌ आवाज सेवा उपलब्ध छैन।';
+                    break;
+                case 'language-not-supported':
+                    errorMessage = '❌ नेपाली भाषा समर्थित छैन। अंग्रेजीमा बोल्नुहोस्।';
+                    // Fallback to English
+                    recognition.lang = 'en-US';
+                    break;
+            }
+            
+            showVoiceStatus(errorMessage, 'error');
+            setTimeout(hideVoiceStatus, 4000);
+        };
+
+        recognition.onend = function() {
+            console.log('Voice recognition ended');
+            isListening = false;
+            updateVoiceButton();
+            
+            // If no final result was received, show a message
+            const currentInput = document.getElementById('userInput').value;
+            if (!currentInput.trim()) {
+                showVoiceStatus('⚠️ कुनै आवाज पहिचान भएन। फेरि प्रयास गर्नुहोस्।', 'error');
+                setTimeout(hideVoiceStatus, 3000);
+            }
+        };
+
+        return true;
+    } catch (error) {
+        console.error('Error initializing speech recognition:', error);
+        document.getElementById('voiceBtn').disabled = true;
+        return false;
+    }
+}
+
+// Correct common Nepali voice recognition errors
+function correctNepaliText(text) {
+    let correctedText = text.trim();
+    
+    // Apply corrections from the corrections dictionary
+    Object.keys(nepaliCorrections).forEach(incorrect => {
+        const correct = nepaliCorrections[incorrect];
+        // Use word boundaries to avoid partial replacements
+        const regex = new RegExp('\\b' + incorrect + '\\b', 'gi');
+        correctedText = correctedText.replace(regex, correct);
+    });
+    
+    // Additional cleaning
+    correctedText = correctedText
+        .replace(/\s+/g, ' ') // Remove extra spaces
+        .replace(/[।\.\?!]+$/, '') // Remove trailing punctuation
+        .trim();
+    
+    return correctedText;
+}
+
+// Enhanced voice recognition toggle with better error handling
+function toggleVoiceRecognition() {
+    if (!speechSupported || !recognition) {
+        showVoiceStatus('❌ आवाज पहिचान समर्थित छैन।', 'error');
+        setTimeout(hideVoiceStatus, 3000);
+        return;
+    }
+
+    if (isListening) {
+        // Stop listening
+        recognition.stop();
+        showVoiceStatus('⏹️ आवाज पहिचान बन्द गरियो।', '');
+        setTimeout(hideVoiceStatus, 2000);
+    } else {
+        // Start listening
+        try {
+            // Clear previous input
+            document.getElementById('userInput').value = '';
+            
+            // Request microphone permission first
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(() => {
+                    recognition.start();
+                })
+                .catch((error) => {
+                    console.error('Microphone permission denied:', error);
+                    showVoiceStatus('❌ माइक्रोफोन अनुमति दिनुहोस्।', 'error');
+                    setTimeout(hideVoiceStatus, 3000);
+                });
+        } catch (error) {
+            console.error('Error starting recognition:', error);
+            showVoiceStatus('❌ आवाज पहिचान सुरु गर्न सकिएन।', 'error');
+            setTimeout(hideVoiceStatus, 3000);
+        }
+    }
+}
+
+// Update voice button appearance with better visual feedback
+function updateVoiceButton() {
+    const voiceBtn = document.getElementById('voiceBtn');
+    if (isListening) {
+        voiceBtn.classList.add('listening');
+        voiceBtn.innerHTML = '🔴';
+        voiceBtn.title = 'बोल्न बन्द गर्नुहोस्';
+    } else {
+        voiceBtn.classList.remove('listening');
+        voiceBtn.innerHTML = '🎤';
+        voiceBtn.title = 'नेपालीमा बोल्नुहोस्';
+    }
+}
+
+// Enhanced voice status display
+function showVoiceStatus(message, type = '') {
+    const voiceStatus = document.getElementById('voiceStatus');
+    voiceStatus.textContent = message;
+    voiceStatus.className = 'voice-status active ' + type;
+    
+    // Add success class for successful recognition
+    if (type === 'success') {
+        voiceStatus.style.background = '#d4edda';
+        voiceStatus.style.color = '#155724';
+        voiceStatus.style.borderColor = '#c3e6cb';
+    }
+}
+
+// Hide voice status
+function hideVoiceStatus() {
+    const voiceStatus = document.getElementById('voiceStatus');
+    voiceStatus.classList.remove('active');
+    // Reset styles
+    voiceStatus.style.background = '';
+    voiceStatus.style.color = '';
+    voiceStatus.style.borderColor = '';
+}
+
+// Chatbot functions (keeping existing functionality)
+function openChatbot() {
+    document.getElementById('chatbot').classList.add('visible');
+    chatbotOpen = true;
+}
+
+function closeChatbot() {
+    document.getElementById('chatbot').classList.remove('visible');
+    chatbotOpen = false;
+    // Stop voice recognition if active
+    if (isListening && recognition) {
+        recognition.stop();
+    }
+}
+
+function toggleChatbot() {
+    if (chatbotOpen) {
+        closeChatbot();
+    } else {
+        openChatbot();
+    }
+}
+
+// Enhanced send message function
+function sendMessage() {
+    const userInput = document.getElementById('userInput');
+    const message = userInput.value.trim();
+    
+    if (message) {
+        // Add user message to chat
+        addMessage(message, 'user');
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Process and get bot response
+        setTimeout(() => {
+            hideTypingIndicator();
+            const botResponse = getBotResponse(message);
+            addMessage(botResponse, 'bot');
+            
+            // Add suggested questions for certain responses
+            if (isMonthOrCropQuery(message)) {
+                addContextualSuggestions();
+            }
+        }, 1000);
+        
+        // Clear input
+        userInput.value = '';
+    }
+}
+
+// Send suggested question
+function sendSuggestedQuestion(button) {
+    const question = button.textContent;
+    document.getElementById('userInput').value = question;
+    sendMessage();
+}
+
+// Add message to chat
+function addMessage(text, sender) {
+    const chatBody = document.getElementById('chatbotBody');
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', sender);
+    messageDiv.textContent = text;
+    chatBody.appendChild(messageDiv);
+    // Scroll to bottom
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+// Show typing indicator
+function showTypingIndicator() {
+    const chatBody = document.getElementById('chatbotBody');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'typing-indicator';
+    typingDiv.id = 'typingIndicator';
+    typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    chatBody.appendChild(typingDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+// Hide typing indicator
+function hideTypingIndicator() {
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+// Add contextual suggestions
+function addContextualSuggestions() {
+    const chatBody = document.getElementById('chatbotBody');
+    const questionsDiv = document.createElement('div');
+    questionsDiv.className = 'suggested-questions';
+    
+    const contextualQuestions = [
+        "यस महिनामा कुन मल प्रयोग गर्ने?",
+        "यस महिनाको मौसम कस्तो हुन्छ?",
+        "यस महिनामा कुन कीटनाशक प्रयोग गर्ने?"
+    ];
+    
+    contextualQuestions.forEach(question => {
+        const button = document.createElement('button');
+        button.className = 'suggested-question';
+        button.textContent = question;
+        button.onclick = function() { sendSuggestedQuestion(this); };
+        questionsDiv.appendChild(button);
+    });
+    
+    chatBody.appendChild(questionsDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+// Check if query is about month or crop
+function isMonthOrCropQuery(message) {
+    const lowerMessage = message.toLowerCase();
+    const months = ['माघ', 'भदौ', 'वैशाख', 'जेठ', 'असार', 'साउन', 'चैत'];
+    const crops = ['आलु'];
+    
+    return months.some(month => lowerMessage.includes(month)) ||
+           crops.some(crop => lowerMessage.includes(crop));
+}
+
+// Enhanced bot response with better text matching
+function getBotResponse(message) {
+    const lowerMessage = message.toLowerCase();
+    
+    // Check for month names (including common variations)
+    if (lowerMessage.includes('माघ') || lowerMessage.includes('मघ')) return responses['माघ'];
+    if (lowerMessage.includes('भदौ') || lowerMessage.includes('भदो')) return responses['भदौ'];
+    if (lowerMessage.includes('वैशाख') || lowerMessage.includes('बैशाख') || lowerMessage.includes('वैसाख')) return responses['वैशाख'];
+    if (lowerMessage.includes('जेठ') || lowerMessage.includes('जेठ्')) return responses['जेठ'];
+    if (lowerMessage.includes('असार') || lowerMessage.includes('असर')) return responses['असार'];
+    if (lowerMessage.includes('साउन') || lowerMessage.includes('सावन')) return responses['साउन'];
+    if (lowerMessage.includes('चैत') || lowerMessage.includes('चैत्')) return responses['चैत'];
+    
+    // Check for crop names (including common variations)
+    if (lowerMessage.includes('आलु') || lowerMessage.includes('आलू')) return responses['आलु'];
+    
+    // Default response
+    return responses['default'];
+}
+
+// Handle Enter key press
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+// Enhanced initialization
+window.addEventListener('load', function() {
+    console.log('Initializing Enhanced Nepali AgriBot...');
+    
+    // Initialize speech recognition
+    const speechInitialized = initSpeechRecognition();
+    
+    if (speechInitialized) {
+        console.log('✅ Speech recognition initialized successfully');
+        showVoiceStatus('🎤 आवाज पहिचान तयार छ। माइक्रोफोन थिच्नुहोस्।', 'success');
+        setTimeout(hideVoiceStatus, 3000);
+    } else {
+        console.log('❌ Speech recognition failed to initialize');
+    }
+    
+    // Check HTTPS requirement
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+        console.warn('Voice recognition requires HTTPS in production');
+        showVoiceStatus('⚠️ आवाजका लागि HTTPS आवश्यक छ।', 'error');
+        setTimeout(hideVoiceStatus, 5000);
+    }
+    
+    // Check microphone permissions
+    if (navigator.permissions) {
+        navigator.permissions.query({name: 'microphone'}).then(function(result) {
+            console.log('Microphone permission:', result.state);
+            if (result.state === 'denied') {
+                showVoiceStatus('❌ माइक्रोफोन अनुमति आवश्यक छ।', 'error');
+                setTimeout(hideVoiceStatus, 5000);
+            }
+        });
+    }
+});
+
+// Handle page visibility change to stop recognition when tab is hidden
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden && isListening && recognition) {
+        recognition.stop();
+    }
+});
+
+// Handle beforeunload to cleanup
+window.addEventListener('beforeunload', function() {
+    if (isListening && recognition) {
+        recognition.stop();
+    }
+});
+
+// Add keyboard shortcut for voice recognition (Ctrl + Space)
+document.addEventListener('keydown', function(event) {
+    if (event.ctrlKey && event.code === 'Space') {
+        event.preventDefault();
+        if (chatbotOpen) {
+            toggleVoiceRecognition();
+        }
+    }
+});
+    </script>
+</body>
+</html>
+

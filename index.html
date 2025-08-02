@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer's Hub - Home</title>
+    <link rel="stylesheet" href="voice-assistant.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+
+
+
+
+        .menu-toggle {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    height: 3px;
+    width: 25px;
+    background: white;
+    margin: 4px 0;
+    border-radius: 2px;
+}
+
+
+        /* Navbar Styles */
+        nav {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center; 
+            padding: 0 2rem;
+        } 
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: "🌾";
+            margin-right: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0.1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+           
+        }
+
+        .nav-links a.active {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('./img/agriculture.jpg') center/cover;
+            height: 89vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+
+        .cta-button {
+            background: #ff6b35;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            background: #e55a2b;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255,107,53,0.4);
+        }
+
+        /* What We Offer Section */
+        .offers-section {
+            padding: 5rem 2rem;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #2d5a27;
+        }
+
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .offer-card {
+            background: white;
+            padding: 0.3rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border-top: 4px solid #4a7c59;
+        }
+
+        .offer-card img{
+            height: 180px;
+            border-radius: 15px;
+            width: 100%;
+        } 
+
+        .offer-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .offer-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .offer-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #2d5a27;
+        }
+
+        .offer-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Public Reviews Section */
+        .reviews-section {
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reviews-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="%234a7c59" opacity="0.1"/><circle cx="80" cy="40" r="1.5" fill="%23ff6b35" opacity="0.1"/><circle cx="40" cy="80" r="1" fill="%232d5a27" opacity="0.1"/></svg>');
+            z-index: 0;
+        }
+
+        .reviews-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+            margin-left: 2rem;
+        }
+
+        .review-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+            position: relative;
+            border-left: 4px solid #4a7c59;
+            width: 400px;
+            height: 355px;
+            
+        }
+
+        .review-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+        }
+
+        .review-card::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 4rem;
+            color: #4a7c59;
+            opacity: 0.3;
+            font-family: Georgia, serif;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4a7c59, #2d5a27);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+        }
+
+        .reviewer-info h4 {
+            color: #2d5a27;
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .reviewer-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .star-rating {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+
+        .star {
+            color: #ffd700;
+            font-size: 1.2rem;
+            margin-right: 0.2rem;
+        }
+
+        .review-text {
+            color: #444;
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .review-date {
+            color: #888;
+            font-size: 0.8rem;
+            text-align: right;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .about-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #2d5a27;
+        }
+
+        .about-content p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d5a27;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .offers-grid,
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .review-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex;
+    }
+
+    .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: #2d5a27;
+        width: 100%;
+        flex-direction: column;
+        display: none;
+        padding: 1rem 0;
+    }
+
+    .nav-links.show {
+        display: flex;
+    }
+
+    .nav-links li {
+        text-align: center;
+        margin: 1rem 0;
+    }
+}
+
+
+
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">AgroGuard</a>
+            <ul class="nav-links">
+                  <li><a href="index.html" class="active">Home</a></li>
+                  <li><a href="climate.html">Climate Review</a></li>
+                  <li><a href="help.html">Suggestions / Help</a></li>
+                  <li><a href="login.html">Login</a></li>
+            </ul>
+
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Welcome to AgroGuard</h1>
+            <p>"Empowering Farmers with AI & Climate info"</p>
+            <a href="#offers" class="cta-button">Explore Our Services</a>
+        </div>
+    </section>
+
+    <!-- What We Offer Section -->
+    <section class="offers-section" id="offers">
+        <div class="container">
+            <h2 class="section-title">What We Offer</h2>
+            <div class="offers-grid">
+                
+                
+                <div class="offer-card">
+                    <img src="./img/Weather & Climate Data.jpg" alt="">
+                    <h3>Weather & Climate Data</h3>
+                    <p>Access real-time weather forecasts and climate analysis to make informed decisions about your farming operations.</p>
+                </div>
+                <div class="offer-card">
+                    <img src="./img/Community Support.jpg" alt="">
+                    <h3>AI Support</h3>
+                    <p>Join a thriving community of farmers sharing experiences, tips, and support for better agricultural outcomes.</p>
+                </div>
+                <div class="offer-card">
+                    <img src="./img/Market Insights.webp" alt="">
+                    <h3>Chatbot</h3>
+                    <p>Stay updated with latest market trends, crop prices, and demand forecasts to optimize your selling strategy.</p>
+                </div>
+               
+        
+        </div>
+        
+    </section>
+
+   
+
+    <!-- About Section -->
+    <section class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <h2>About Farmer's Hub</h2>
+                <p>Farmer's Hub is your comprehensive digital platform designed to bridge the gap between traditional farming and modern technology. We understand the challenges that farmers face in today's rapidly changing agricultural landscape.</p>
+                <p>Our mission is to provide farmers, crop buyers, and agricultural enthusiasts with the tools, information, and connections they need to thrive in the modern agricultural economy. From real-time weather data to direct market access, we're here to support your success.</p>
+                <p>Join thousands of farmers who have already transformed their agricultural practices with Farmer's Hub. Together, we're building a more sustainable and profitable future for agriculture.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Farmer's Hub. All rights reserved. Empowering farmers with technology and community.</p>
+        </div>
+    </footer>
+  <div id="chatbot-container"></div>
+<div class="voice-assistant">
+    <button class="mic-btn" id="micButton">🎤</button>
+    <div class="response-box" id="responseBox"></div>
+    <div class="language-selector" id="languageSelector">
+        <button data-lang="en-US">English</button>
+        <button data-lang="ne-NP">नेपाली</button>
+    </div>
+</div>
+
+<script src="voice-assistant.js"></script>
+
+<script>
+  
+// Load chatbot with script execution
+function loadChatbot() {
+  fetch('chatbot.html')
+    .then(response => response.text())
+    .then(html => {
+      const container = document.createElement('div');
+      container.innerHTML = html;
+      document.body.appendChild(container);
+      
+      // Extract and execute scripts
+      const scripts = container.querySelectorAll('script');
+      scripts.forEach(script => {
+        const newScript = document.createElement('script');
+        newScript.textContent = script.textContent;
+        document.body.appendChild(newScript);
+      });
+    });
+}
+
+// Load when page is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', loadChatbot);
+} else {
+  loadChatbot();
+}
+</script>
+
+<script>
+  const mobileMenu = document.getElementById('mobile-menu');
+  const navLinks = document.getElementById('navLinks');
+
+  mobileMenu.addEventListener('click', () => {
+    navLinks.classList.toggle('show');
+  });
+</script>
+
+
+</body>
+</html>
